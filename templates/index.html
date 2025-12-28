@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Calendar Viewer</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: auto;
+        }
+        .event {
+            border-left: 4px solid #4285F4;
+            padding: 10px;
+            margin: 10px 0;
+            background: #f9f9f9;
+        }
+        .user {
+            border-left-color: #34A853;
+        }
+        .time {
+            color: #555;
+            font-size: 0.9em;
+        }
+        form {
+            margin-bottom: 20px;
+        }
+        #unscheduled {
+        background: #fff3cd;
+        padding: 10px;
+        border-left: 4px solid #ffc107;
+        }
+    </style>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const checkbox = document.getElementById("to_sched");
+    const options = document.getElementById("sched-options");
+
+    if (!checkbox || !options) return;
+
+    // Show on page load if already checked
+    options.style.display = checkbox.checked ? "block" : "none";
+
+    checkbox.addEventListener("change", function () {
+        options.style.display = this.checked ? "block" : "none";
+    });
+});
+</script>
+
+</head>
+<body>
+
+<h2>Daily Calendar</h2>
+
+<!-- Date Selector -->
+<form method="post">
+    <input type="date" name="date" value="{{ selected_date }}">
+    <button type="submit" name="action" value="load">Load</button>
+</form>
+
+<hr>
+
+<!-- Add Event Form -->
+<h3>Add Event</h3>
+<form method="post">
+    <input type="hidden" name="date" value="{{ selected_date }}">
+
+    <input type="text" name="title" placeholder="Event title" required>
+    <br><br>
+
+    <label>Start:</label>
+    <input type="time" name="start_time">
+
+    <label>End:</label>
+    <input type="time" name="end_time">
+
+    <label>To Schedule?</label>
+    <input type="checkbox" id="to_sched" name="to_sched" value="1" checked>
+    
+    <div id="sched-options" style="display: none; margin-top: 10px;">
+        <label>Splittable:</label>
+        <input type="checkbox" id="splittable" name="splittable" value="1">
+
+        <br><br>
+
+        <label>Deadline:</label>
+        <input type="time" name="deadline">
+
+        <br><br>
+
+        <label>Weight:</label>
+        <input type="text" name="weight" default="0">
+
+        <label>Duration:</label>
+        <input type="text" name="duration" default="0">
+    </div>
+
+    <div>
+        <label>Generate:</label>
+        <input type="checkbox" id="generate" name="generate" value="1">
+    </div>
+
+    <br><br>
+    <button type="submit">Add Event</button>
+
+</form>
+
+<!-- Add Unscheduled-->
+<h3>Events Waiting to Be Scheduled</h3>
+
+<div id="unscheduled">
+    {% if unscheduled_events %}
+        <ul>
+            {% for e in unscheduled_events %}
+                <li>{{ e.title }}</li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No pending events.</p>
+    {% endif %}
+</div>
+
+<hr>
+
+<!-- Calendar Display -->
+{% if events %}
+    {% for e in events %}
+        <div class="event {% if e.source == 'user' %}user{% endif %}">
+            <strong>{{ e.title }}</strong>
+            <div class="time">
+                {{ e.start }} → {{ e.end }}
+                {% if e.source == 'user' %}(Manual){% endif %}
+            </div>
+        </div>
+    {% endfor %}
+{% else %}
+    <p>No events for this day.</p>
+{% endif %}
+
+</body>
+</html>

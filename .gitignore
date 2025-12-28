@@ -1,0 +1,15 @@
+*.db
+
+*.json
+
+*.py[cod]
+
+*.dat
+
+*.pkl
+
+.web
+
+__pycache__/
+
+ScheduleMaker/
